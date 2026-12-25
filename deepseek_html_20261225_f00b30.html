@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>English Darjah 1 – Flashcard Interaktif 3D</title>
+<style>
+  :root{
+    --bg1:#0b1026; --bg2:#1b2a4a; --card:#ffffff; --ink:#10203a;
+    --accent:#ff5fa2; --accent2:#3ddc97; --accent3:#ffd166; --accent4:#4cc9f0;
+    --shadow:0 18px 40px rgba(0,0,0,.35);
+    --radius:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:#fff;background:var(--bg1);overflow-x:hidden}
+  #bgVideo{position:fixed;inset:0;width:100%;height:100%;z-index:-2;display:block}
+  .veil{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 20% 20%,rgba(76,201,240,.25),transparent 45%),radial-gradient(circle at 80% 30%,rgba(255,95,162,.22),transparent 45%),linear-gradient(160deg,rgba(11,16,38,.82),rgba(27,42,74,.9));backdrop-filter:blur(2px)}
+  header{position:sticky;top:0;z-index:50;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,rgba(11,16,38,.86),rgba(27,42,74,.86));backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.12)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
+  .brand .logo{width:38px;height:38px;border-radius:12px;background:conic-gradient(from 210deg,var(--accent),var(--accent3),var(--accent2),var(--accent4),var(--accent));display:grid;place-items:center;font-size:20px;box-shadow:0 8px 20px rgba(255,95,162,.45);animation:spinLogo 9s linear infinite}
+  @keyframes spinLogo{to{transform:rotate(360deg)}}
+  .brand small{display:block;font-weight:500;font-size:11px;opacity:.75}
+  .topbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;padding:10px 14px;font-weight:700;font-size:13px;color:#08121f;background:linear-gradient(135deg,#fff,#dbeafe);box-shadow:0 6px 16px rgba(0,0,0,.25);transition:transform .15s,box-shadow .15s,filter .15s}
+  button:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  button:active{transform:scale(.97)}
+  button.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:none}
+  button.pink{background:linear-gradient(135deg,#ff8fc7,#ff5fa2);color:#2a0518}
+  button.green{background:linear-gradient(135deg,#8ff0c4,#3ddc97);color:#04301f}
+  button.yellow{background:linear-gradient(135deg,#ffe9a8,#ffd166);color:#3a2a00}
+  button.blue{background:linear-gradient(135deg,#a8e6ff,#4cc9f0);color:#03202b}
+  main{max-width:1200px;margin:0 auto;padding:16px 14px 90px}
+  .hero{text-align:center;padding:12px 6px 4px}
+  .hero h1{margin:.2em 0;font-size:clamp(20px,4vw,34px);line-height:1.15;text-shadow:0 6px 24px rgba(0,0,0,.5)}
+  .hero h1 span{background:linear-gradient(90deg,#ffd166,#ff5fa2,#4cc9f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{opacity:.85;margin:.4em auto;max-width:720px;font-size:14px}
+  .unitbar{display:flex;gap:8px;overflow-x:auto;padding:10px 4px;scrollbar-width:thin}
+  .unitbar::-webkit-scrollbar{height:6px}
+  .unitbar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:9px}
+  .chip{flex:0 0 auto;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;cursor:pointer;transition:all .2s}
+  .chip.active{background:linear-gradient(135deg,var(--accent),#ffd166);color:#22051a;border-color:transparent;box-shadow:0 8px 20px rgba(255,95,162,.4);transform:translateY(-2px)}
+  .panel{margin-top:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);padding:16px;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+  .panel h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .panel h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--accent2);box-shadow:0 0 14px var(--accent2)}
+  /* ===== 3D CAROUSEL ===== */
+  .stage{height:380px;perspective:1200px;position:relative;display:grid;place-items:center;overflow:hidden}
+  .stage::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(76,201,240,.18),transparent 60%);animation:pulseGlow 5s ease-in-out infinite}
+  @keyframes pulseGlow{0%,100%{transform:scale(.9);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+  .carousel{position:relative;width:260px;height:340px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+  .face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden}
+  .face.front{background:linear-gradient(150deg,#ffffff,#eef4ff);color:#10203a;border:3px solid rgba(255,255,255,.9)}
+  .face.back{background:linear-gradient(150deg,#2b1055,#7b2ff7 60%,#ff5fa2);color:#fff;transform:rotateY(180deg);border:3px solid rgba(255,255,255,.35)}
+  .face .emoji{font-size:88px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25));animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+  .face .word{font-size:24px;font-weight:900;margin-top:10px;letter-spacing:.2px}
+  .face .sub{font-size:14px;font-weight:700;opacity:.75;margin-top:4px}
+  .face .bm{font-size:17px;font-weight:800;margin-top:10px}
+  .face .sentence{font-size:12.5px;opacity:.85;margin-top:8px;line-height:1.35}
+  .face .tag{position:absolute;top:10px;left:10px;font-size:10px;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(16,32,58,.12);color:#10203a}
+  .face.back .tag{background:rgba(255,255,255,.22);color:#fff}
+  .face .listen{margin-top:12px;padding:8px 12px;font-size:12px;border-radius:12px;background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#2a1a00;font-weight:800;box-shadow:0 8px 18px rgba(255,159,28,.35)}
+  .carousel-controls{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .counter{font-weight:800;font-size:13px;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+  .spinner3d{position:absolute;width:220px;height:220px;border-radius:50%;border:2px dashed rgba(255,255,255,.18);animation:orbit 18s linear infinite;pointer-events:none}
+  .spinner3d.two{width:300px;height:300px;animation-duration:26s;animation-direction:reverse;border-color:rgba(255,95,162,.25)}
+  @keyframes orbit{to{transform:rotate(360deg)}}
+  .orbitdot{position:absolute;top:-6px;left:50%;width:12px;height:12px;border-radius:50%;background:var(--accent3);box-shadow:0 0 16px var(--accent3)}
+  /* ===== QUIZ ===== */
+  .quizgrid{display:grid;grid-template-columns:1fr 300px;gap:16px}
+  @media(max-width:860px){.quizgrid{grid-template-columns:1fr}}
+  .quizcard{perspective:1000px;min-height:300px}
+  .quizinner{position:relative;width:100%;min-height:300px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+  .quizinner.flip{transform:rotateY(180deg)}
+  .qface{position:absolute;inset:0;border-radius:20px;padding:18px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;gap:12px}
+  .qfront{background:linear-gradient(150deg,#ffffff,#e8f1ff);color:#10203a;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+  .qback{background:linear-gradient(150deg,#0f2b46,#1b4b6b 60%,#0f766e);color:#fff;transform:rotateY(180deg);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+  .qemoji{font-size:64px;text-align:center;filter:drop-shadow(0 8px 14px rgba(0,0,0,.2))}
+  .qtext{font-size:18px;font-weight:900;text-align:center;line-height:1.3}
+  .qsub{font-size:12.5px;text-align:center;opacity:.7;font-weight:600}
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{padding:14px;border-radius:16px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#fff,#dbeafe);color:#0b1b33;box-shadow:0 8px 18px rgba(0,0,0,.2);transition:transform .15s,box-shadow .15s;text-align:center}
+  .opt:hover{transform:translateY(-3px) scale(1.02)}
+  .opt.correct{background:linear-gradient(135deg,#8ff0c4,#3ddc97);color:#04301f;animation:pop .4s}
+  .opt.wrong{background:linear-gradient(135deg,#ffb3b3,#ff5f5f);color:#3a0000;animation:shake .4s}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .explain{font-size:13px;line-height:1.5;background:rgba(255,255,255,.12);padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.2)}
+  .explain b{color:#ffd166}
+  .donutwrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+  canvas.donut{width:190px;height:190px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.35))}
+  .legend{display:flex;gap:14px;font-size:12px;font-weight:700}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:12px;font-weight:700}
+  .stat{background:rgba(0,0,0,.3);padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16)}
+  .progressbar{height:10px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden;margin:10px 0}
+  .progressbar > div{height:100%;width:0;background:linear-gradient(90deg,#3ddc97,#4cc9f0,#ffd166);transition:width .4s}
+  .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+  .mini{background:linear-gradient(150deg,#ffffff,#e8f1ff);color:#10203a;border-radius:16px;padding:10px;text-align:center;cursor:pointer;transition:transform .18s;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+  .mini:hover{transform:translateY(-4px) rotate(-1deg)}
+  .mini .e{font-size:34px}
+  .mini .w{font-size:12px;font-weight:900;margin-top:4px}
+  .mini .b{font-size:10.5px;opacity:.7;font-weight:700}
+  footer{text-align:center;padding:20px 10px 40px;font-size:12px;opacity:.7}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:rgba(0,0,0,.82);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;transition:transform .35s;z-index:99;border:1px solid rgba(255,255,255,.2)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .speak-indicator{position:fixed;right:16px;bottom:16px;z-index:60;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ff5fa2,#ffd166);display:grid;place-items:center;font-size:22px;box-shadow:0 10px 24px rgba(255,95,162,.5);animation:pulseGlow 2s infinite;cursor:pointer;border:none}
+</style>
+</head>
+<body>
+<canvas id="bgVideo"></canvas>
+<div class="veil"></div>
+
+<header>
+  <div class="brand">
+    <div class="logo">🎓</div>
+    <div>English Darjah 1
+      <small>Flashcard 3D · Dwibahasa · Kuiz Interaktif</small>
+    </div>
+  </div>
+  <div class="topbtns">
+    <button class="ghost" id="btnSpeakAll">🔊 Dengar</button>
+    <button class="ghost" id="btnFull">⛶ Skrin Penuh</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Belajar <span>Bahasa Inggeris</span> Darjah 1</h1>
+    <p>10 Unit · 600 Flashcard Dwibahasa · Carousel 3D Interaktif · Kuiz 3D Bahasa Malaysia dengan Graf Donat &amp; Penjelasan Jawapan</p>
+  </section>
+
+  <div class="unitbar" id="unitbar"></div>
+
+  <section class="panel">
+    <h2><span class="dot"></span> Carousel 3D Interaktif – <span id="unitTitle">Unit 1: Hello, Friends!</span></h2>
+    <div class="stage" id="stage">
+      <div class="spinner3d"><div class="orbitdot"></div></div>
+      <div class="spinner3d two"><div class="orbitdot" style="background:#4cc9f0;box-shadow:0 0 16px #4cc9f0"></div></div>
+      <div class="carousel" id="carousel">
+        <div class="face front" id="faceFront">
+          <span class="tag" id="tagFront">Unit 1</span>
+          <div class="emoji" id="emojiFront">👋</div>
+          <div class="word" id="wordFront">Hello</div>
+          <div class="sub" id="subFront">/həˈloʊ/</div>
+          <button class="listen" id="btnListenFront">🔊 Dengar Sebutan</button>
+        </div>
+        <div class="face back" id="faceBack">
+          <span class="tag">Bahasa Malaysia</span>
+          <div class="emoji" id="emojiBack">👋</div>
+          <div class="bm" id="bmBack">Helo</div>
+          <div class="sentence" id="sentenceBack">Hello, my friend!</div>
+          <button class="listen" id="btnListenBack">🔊 Dengar Ayat</button>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-controls">
+      <button class="ghost" id="btnPrev">◀ Sebelum</button>
+      <button class="yellow" id="btnFlip">🔄 Balik Kad</button>
+      <button class="blue" id="btnAuto">▶ Auto</button>
+      <button class="ghost" id="btnNext">Seterusnya ▶</button>
+      <div class="counter" id="counter">1 / 60</div>
+    </div>
+    <div class="progressbar"><div id="fcProgress"></div></div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="dot" style="background:#ff5fa2;box-shadow:0 0 14px #ff5fa2"></span> Kuiz Interaktif 3D (Bahasa Malaysia)</h2>
+    <div class="quizgrid">
+      <div>
+        <div class="quizcard">
+          <div class="quizinner" id="quizInner">
+            <div class="qface qfront">
+              <div class="qemoji" id="qEmoji">👋</div>
+              <div class="qtext" id="qText">Apakah maksud perkataan ini dalam Bahasa Malaysia?</div>
+              <div class="qsub" id="qSub">Pilih jawapan yang betul</div>
+              <div class="options">
+                <button class="opt" id="optA">A. Helo</button>
+                <button class="opt" id="optB">B. Selamat tinggal</button>
+              </div>
+            </div>
+            <div class="qface qback">
+              <div class="explain" id="explainBox">Penjelasan akan dipaparkan di sini.</div>
+              <button class="green" id="btnNextQ">➡ Soalan Seterusnya</button>
+            </div>
+          </div>
+        </div>
+        <div class="stats" style="margin-top:10px">
+          <div class="stat" id="statQ">Soalan 1 / 10</div>
+          <div class="stat" id="statScore">Skor: 0</div>
+          <div class="stat" id="statStreak">Streak: 0</div>
+        </div>
+      </div>
+      <div class="donutwrap">
+        <canvas class="donut" id="donut" width="380" height="380"></canvas>
+        <div class="legend">
+          <span><i style="background:#3ddc97"></i> Betul</span>
+          <span><i style="background:#ff5f5f"></i> Salah</span>
+        </div>
+        <div class="stats">
+          <div class="stat" id="statCorrect">✅ 0</div>
+          <div class="stat" id="statWrong">❌ 0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="dot" style="background:#ffd166;box-shadow:0 0 14px #ffd166"></span> Semua Flashcard Unit Ini</h2>
+    <div class="grid-cards" id="gridCards"></div>
+  </section>
+</main>
+
+<button class="speak-indicator" id="speakFab" title="Dengar sebutan">🔊</button>
+<div class="toast" id="toast">Sedia!</div>
+<footer>Dibina dengan HTML5 · CSS3 · JavaScript Moden · Web Speech API · Canvas 3D-style · Muat naik ke GitHub Pages</footer>
+
+<script>
+/* =========================================================
+   1) DATA: 10 UNIT x 60 FLASHCARD DWIIBAHASA
+   ========================================================= */
+const UNITS = [
+  {id:1, title:"Unit 1: Hello, Friends!", color:"#ff5fa2", items:[
+    ["👋","Hello","Helo","Hello, my friend!"],["🙋","Hi","Hai","Hi, I am Ali."],["🌅","Good morning","Selamat pagi","Good morning, teacher!"],
+    ["🌤️","Good afternoon","Selamat tengah hari","Good afternoon, friends!"],["🌆","Good evening","Selamat petang","Good evening, everyone!"],["🌙","Good night","Selamat malam","Good night, mum!"],
+    ["👦","Boy","Budak lelaki","He is a boy."],["👧","Girl","Budak perempuan","She is a girl."],["👨","Man","Lelaki dewasa","He is a man."],
+    ["👩","Woman","Perempuan dewasa","She is a woman."],["👶","Baby","Bayi","The baby is cute."],["👫","Friend","Kawan","You are my friend."],
+    ["👋","Goodbye","Selamat tinggal","Goodbye, see you!"],["🤝","Nice to meet you","Gembira berjumpa","Nice to meet you, Ana."],["🙏","Thank you","Terima kasih","Thank you, teacher."],
+    ["😊","Please","Tolong","Please help me."],["🙇","Sorry","Maaf","Sorry, I am late."],["✅","Yes","Ya","Yes, I am here."],
+    ["❌","No","Tidak","No, thank you."],["🧑‍🏫","Teacher","Guru","My teacher is kind."],["🎒","Student","Murid","I am a student."],
+    ["🏫","School","Sekolah","I go to school."],["🏠","Home","Rumah","I am at home."],["👨‍👩‍👧","Family","Keluarga","This is my family."],
+    ["👩‍👦","Mother","Ibu","My mother is lovely."],["👨‍👦","Father","Bapa","My father is strong."],["👧","Sister","Kakak / Adik perempuan","My sister is small."],
+    ["👦","Brother","Abang / Adik lelaki","My brother is tall."],["👵","Grandmother","Nenek","My grandmother is wise."],["👴","Grandfather","Datuk","My grandfather is funny."],
+    ["😄","Happy","Gembira","I am happy today."],["😢","Sad","Sedih","He is sad."],["😠","Angry","Marah","Do not be angry."],
+    ["😴","Sleepy","Mengantuk","I am sleepy."],["🤗","Kind","Baik hati","She is kind."],["😎","Cool","Hebat","You are cool!"],
+    ["🙂","Smile","Senyum","Please smile."],["🤗","Hug","Peluk","Give me a hug."],["👋","Wave","Lambai","Wave your hand."],
+    ["🗣️","Say","Sebut","Say your name."],["👂","Listen","Dengar","Listen to me."],["👀","Look","Lihat","Look at the board."],
+    ["🚪","Come in","Masuk","Come in, please."],["🪑","Sit down","Duduk","Sit down, please."],["🧍","Stand up","Berdiri","Stand up, please."],
+    ["📛","Name","Nama","My name is Aina."],["🔢","Age","Umur","My age is seven."],["🇲🇾","Country","Negara","I live in Malaysia."],
+    ["🏙️","City","Bandar","I live in a city."],["🏡","House","Rumah","This is my house."],["🚗","Car","Kereta","My father has a car."],
+    ["📞","Phone","Telefon","This is my phone."],["📚","Book","Buku","I read a book."],["✏️","Pencil","Pensel","This is my pencil."],
+    ["📏","Ruler","Pembaris","I have a ruler."],["🎨","Crayon","Krayon","I use a crayon."],["🧸","Toy","Mainan","I love my toy."],
+    ["🍎","Apple","Epal","I eat an apple."],["💧","Water","Air","I drink water."],["☀️","Sun","Matahari","The sun is bright."],
+    ["🌈","Rainbow","Pelangi","I see a rainbow."],["🎵","Song","Lagu","Let us sing a song."],["🎉","Party","Pesta","We have a party."]
+  ]},
+  {id:2, title:"Unit 2: My Happy Classroom", color:"#4cc9f0", items:[
+    ["🏫","Classroom","Bilik darjah","This is my classroom."],["🚪","Door","Pintu","Please close the door."],["🪟","Window","Tingkap","Open the window."],
+    ["🪑","Chair","Kerusi","This is a chair."],["🪑","Desk","Meja murid","Sit at your desk."],["🧑‍🏫","Table","Meja","Put it on the table."],
+    ["📋","Whiteboard","Papan putih","Look at the whiteboard."],["🖊️","Marker","Penanda","Use a marker."],["📚","Book","Buku","Open your book."],
+    ["📓","Notebook","Buku nota","Write in your notebook."],["✏️","Pencil","Pensel","Sharpen your pencil."],["🖍️","Crayon","Krayon","Colour with crayons."],
+    ["📏","Ruler","Pembaris","Use a ruler."],["🧽","Eraser","Pemadam","Use the eraser."],["✂️","Scissors","Gunting","Cut with scissors."],
+    ["🎒","School bag","Beg sekolah","This is my school bag."],["🧴","Glue","Gam","Put some glue."],["📌","Pin","Paku tekan","Use a pin."],
+    ["🗑️","Bin","Tong sampah","Throw it in the bin."],["🧹","Broom","Penyapu","Use the broom."],["🧼","Soap","Sabun","Wash with soap."],
+    ["🚰","Tap","Paip air","Turn off the tap."],["🚻","Toilet","Tandas","Go to the toilet."],["🪞","Mirror","Cermin","Look in the mirror."],
+    ["🕰️","Clock","Jam dinding","Look at the clock."],["📅","Calendar","Kalendar","This is a calendar."],["🗺️","Map","Peta","Look at the map."],
+    ["🌍","Globe","Glob","Spin the globe."],["🖼️","Picture","Gambar","This is a picture."],["🪴","Plant","Pokok","Water the plant."],
+    ["🧑‍🎨","Art","Seni","I like art."],["🔢","Maths","Matematik","Maths is fun."],["🔤","English","Bahasa Inggeris","I learn English."],
+    ["📖","Reading","Membaca","Reading is good."],["✍️","Writing","Menulis","I like writing."],["🗣️","Speaking","Bercakap","Speaking is fun."],
+    ["🎧","Listening","Mendengar","Listening is important."],["🎵","Music","Muzik","I love music."],["🏃","Physical education","Pendidikan jasmani","PE is fun."],
+    ["🧑‍🏫","Teacher","Guru","My teacher is here."],["👥","Friends","Kawan-kawan","My friends are nice."],["👦","Boy","Budak lelaki","The boy is reading."],
+    ["👧","Girl","Budak perempuan","The girl is writing."],["🙋","Raise your hand","Angkat tangan","Raise your hand, please."],["🤫","Be quiet","Diam","Please be quiet."],
+    ["👂","Listen","Dengar","Listen carefully."],["👀","Look","Lihat","Look at me."],["🗣️","Repeat","Ulang","Repeat after me."],
+    ["📝","Write","Tulis","Write your name."],["📖","Read","Baca","Read this word."],["🎨","Colour","Warna","Colour the picture."],
+    ["✂️","Cut","Potong","Cut the paper."],["📎","Paste","Tampal","Paste it here."],["🧮","Count","Kira","Count from one to ten."],
+    ["🔤","Letter","Huruf","This is letter A."],["🔢","Number","Nombor","This is number one."],["📐","Shape","Bentuk","This is a circle."],
+    ["🔴","Circle","Bulatan","Draw a circle."],["🟦","Square","Segi empat sama","Draw a square."],["🔺","Triangle","Segi tiga","Draw a triangle."]
+  ]},
+  {id:3, title:"Unit 3: Playtime", color:"#ffd166", items:[
+    ["⚽","Football","Bola sepak","Let us play football."],["🏀","Basketball","Bola keranjang","He plays basketball."],["🎾","Tennis","Tenis","She plays tennis."],
+    ["🏸","Badminton","Badminton","We play badminton."],["🏐","Volleyball","Bola tampar","They play volleyball."],["🏓","Table tennis","Ping pong","I like table tennis."],
+    ["🏏","Cricket","Kriket","He plays cricket."],["⚾","Baseball","Besbol","She plays baseball."],["🥎","Softball","Sofbol","They play softball."],
+    ["🏈","Rugby","Ragbi","Rugby is fun."],["🎯","Darts","Dam","Play darts carefully."],["🎳","Bowling","Boling","Let us go bowling."],
+    ["🏊","Swimming","Berenang","I love swimming."],["🚴","Cycling","Berbasikal","He likes cycling."],["🏃","Running","Berlari","Running is healthy."],
+    ["🚶","Walking","Berjalan","Walking is good."],["🤸","Gymnastics","Gimnastik","She does gymnastics."],["🥋","Martial arts","Seni bela diri","He learns martial arts."],
+    ["🧘","Yoga","Yoga","Yoga is relaxing."],["⛹️","Skipping","Lompat tali","Skipping is fun."],["🧗","Climbing","Mendaki","Climbing is exciting."],
+    ["🚗","Toy car","Kereta mainan","This is a toy car."],["🚂","Toy train","Kereta api mainan","I have a toy train."],["✈️","Toy plane","Kapal terbang mainan","The toy plane flies."],
+    ["🪁","Kite","Layang-layang","Fly the kite."],["🎈","Balloon","Belon","The balloon is red."],["🎠","Merry-go-round","Buaian pusing","I ride the merry-go-round."],
+    ["🎡","Ferris wheel","Roda gergasi","The ferris wheel is high."],["🎢","Roller coaster","Roller coaster","The roller coaster is fast."],["🎪","Carnival","Pesta ria","The carnival is fun."],
+    ["🧩","Puzzle","Teka-teki","Solve the puzzle."],["🎲","Dice","Dadu","Roll the dice."],["♟️","Chess","Catur","Let us play chess."],
+    ["🃏","Cards","Kad","Play cards with friends."],["🎨","Painting","Melukis","Painting is fun."],["🖌️","Brush","Berus","Use the brush."],
+    ["🏰","Sandcastle","Istana pasir","Build a sandcastle."],["🪀","Yo-yo","Yo-yo","Play with a yo-yo."],["🪁","Kite flying","Main layang-layang","We go kite flying."],
+    ["🏀","Ball","Bola","Throw the ball."],["⚽","Kick","Tendang","Kick the ball."],["🤾","Throw","Lontar","Throw it to me."],
+    ["🤾","Catch","Tangkap","Catch the ball."],["🏃","Run","Lari","Run fast!"],["🚶","Walk","Berjalan","Walk slowly."],
+    ["🦘","Jump","Lompat","Jump high!"],["🧎","Sit","Duduk","Sit on the mat."],["🧍","Stand","Berdiri","Stand in a line."],
+    ["🎉","Winner","Pemenang","You are the winner!"],["🏅","Medal","Pingat","He gets a medal."],["🏆","Trophy","Piala","We won the trophy."],
+    ["👏","Cheer","Sorak","Cheer for your friend."],["🤝","Team","Pasukan","We are a team."],["🙌","Good game","Permainan bagus","Good game, friends!"],
+    ["😅","Tired","Penat","I am tired."],["💪","Strong","Kuat","He is strong."],["⚡","Fast","Cepat","She is fast."],
+    ["🐢","Slow","Perlahan","The turtle is slow."],["🎯","Practice","Latihan","Practice makes perfect."],["🏃‍♂️","Sports day","Hari sukan","Sports day is fun."]
+  ]},
+  {id:4, title:"Unit 4: My Fun Day", color:"#3ddc97", items:[
+    ["🌅","Morning","Pagi","Good morning!"],["☀️","Afternoon","Tengah hari","It is afternoon."],["🌆","Evening","Petang","It is evening."],
+    ["🌙","Night","Malam","Good night!"],["🛏️","Wake up","Bangun tidur","I wake up early."],["🧼","Wash face","Basuh muka","I wash my face."],
+    ["🪥","Brush teeth","Gosok gigi","I brush my teeth."],["🚿","Bath","Mandi","I take a bath."],["👕","Dress up","Pakai baju","I dress up."],
+    ["🍳","Breakfast","Sarapan","I eat breakfast."],["🍱","Lunch","Makan tengah hari","We eat lunch."],["🍽️","Dinner","Makan malam","Dinner is ready."],
+    ["🎒","Go to school","Pergi sekolah","I go to school."],["📚","Study","Belajar","I study every day."],["🏠","Go home","Balik rumah","I go home at noon."],
+    ["📺","Watch TV","Tonton TV","I watch TV."],["🎮","Play games","Main permainan","I play games."],["📖","Read a book","Baca buku","I read a book."],
+    ["🛌","Sleep","Tidur","I sleep at night."],["😴","Nap","Tidur sebentar","I take a nap."],["⏰","Alarm","Penggera","The alarm rings."],
+    ["⏱️","Time","Masa","What time is it?"],["🕖","Seven o'clock","Pukul tujuh","It is seven o'clock."],["🕗","Eight o'clock","Pukul lapan","It is eight o'clock."],
+    ["🕛","Noon","Tengah hari","It is noon."],["🕕","Six o'clock","Pukul enam","It is six o'clock."],["🕘","Nine o'clock","Pukul sembilan","It is nine o'clock."],
+    ["📅","Monday","Isnin","Today is Monday."],["📅","Tuesday","Selasa","Tomorrow is Tuesday."],["📅","Wednesday","Rabu","Today is Wednesday."],
+    ["📅","Thursday","Khamis","Today is Thursday."],["📅","Friday","Jumaat","Today is Friday."],["📅","Saturday","Sabtu","Saturday is fun."],
+    ["📅","Sunday","Ahad","Sunday is a holiday."],["📆","Today","Hari ini","Today is a good day."],["📆","Tomorrow","Esok","See you tomorrow."],
+    ["📆","Yesterday","Semalam","Yesterday was fun."],["📆","Week","Minggu","This week is busy."],["📆","Month","Bulan","This month is January."],
+    ["🎂","Birthday","Hari jadi","Happy birthday!"],["🎉","Holiday","Cuti","Holiday is fun."],["🎒","Homework","Kerja rumah","I do my homework."],
+    ["✏️","Do homework","Buat kerja rumah","I do homework at night."],["🧹","Clean up","Kemas","I clean up my room."],["🧸","Tidy","Susun","Tidy your toys."],
+    ["🍽️","Set the table","Susun meja","I set the table."],["🧺","Help mum","Tolong ibu","I help my mum."],["👨","Help dad","Tolong bapa","I help my dad."],
+    ["🚌","Bus","Bas","I take the bus."],["🚗","Car ride","Naik kereta","We go by car."],["🚶","Walk to school","Jalan ke sekolah","I walk to school."],
+    ["🌧️","Rainy day","Hari hujan","It is a rainy day."],["☀️","Sunny day","Hari cerah","It is a sunny day."],["☁️","Cloudy","Mendung","It is cloudy."],
+    ["🌬️","Windy","Berangin","It is windy."],["⚡","Storm","Ribut","The storm is strong."],["🌈","After rain","Selepas hujan","A rainbow appears after rain."],
+    ["😊","Good day","Hari yang baik","Have a good day!"],["😴","Rest","Rehat","Take a rest."],["🎈","Fun","Seronok","Today is fun!"]
+  ]},
+  {id:5, title:"Unit 5: Animals Everywhere!", color:"#f4a261", items:[
+    ["🐱","Cat","Kucing","The cat is sleeping."],["🐶","Dog","Anjing","The dog is barking."],["🐰","Rabbit","Arnab","The rabbit is white."],
+    ["🐦","Bird","Burung","The bird can fly."],["🐟","Fish","Ikan","The fish swims."],["🐢","Turtle","Penyu","The turtle is slow."],
+    ["🐍","Snake","Ular","The snake is long."],["🐸","Frog","Katak","The frog jumps."],["🦋","Butterfly","Rama-rama","The butterfly is colourful."],
+    ["🐝","Bee","Lebah","The bee makes honey."],["🐜","Ant","Semut","The ant is small."],["🕷️","Spider","Labah-labah","The spider makes a web."],
+    ["🐘","Elephant","Gajah","The elephant is big."],["🦁","Lion","Singa","The lion is strong."],["🐯","Tiger","Harimau","The tiger has stripes."],
+    ["🐻","Bear","Beruang","The bear is brown."],["🐼","Panda","Panda","The panda eats bamboo."],["🦒","Giraffe","Zirafah","The giraffe is tall."],
+    ["🦓","Zebra","Zebra","The zebra has stripes."],["🦒","Deer","Rusa","The deer runs fast."],["🦊","Fox","Musang","The fox is clever."],
+    ["🐺","Wolf","Serigala","The wolf howls."],["🐮","Cow","Lembu","The cow gives milk."],["🐐","Goat","Kambing","The goat eats grass."],
+    ["🐑","Sheep","Biri-biri","The sheep is white."],["🐴","Horse","Kuda","The horse runs fast."],["🐷","Pig","Babi","The pig is pink."],
+    ["🐔","Chicken","Ayam","The chicken lays eggs."],["🦆","Duck","Itik","The duck swims."],["🦢","Swan","Angsa","The swan is white."],
+    ["🦅","Eagle","Helang","The eagle flies high."],["🦉","Owl","Burung hantu","The owl wakes at night."],["🦜","Parrot","Nuri","The parrot can talk."],
+    ["🐧","Penguin","Penguin","The penguin lives in ice."],["🐬","Dolphin","Ikan lumba-lumba","The dolphin jumps."],["🐳","Whale","Ikan paus","The whale is huge."],
+    ["🦈","Shark","Jerung","The shark has sharp teeth."],["🐙","Octopus","Sotong kurita","The octopus has eight arms."],["🦀","Crab","Ketam","The crab walks sideways."],
+    ["🦐","Prawn","Udang","The prawn is small."],["🐌","Snail","Siput","The snail is slow."],["🐛","Caterpillar","Ulat bulu","The caterpillar eats leaves."],
+    ["🦗","Grasshopper","Belalang","The grasshopper jumps."],["🕊️","Dove","Merpati","The dove is peaceful."],["🦇","Bat","Kelawar","The bat flies at night."],
+    ["🐁","Mouse","Tikus","The mouse is tiny."],["🐿️","Squirrel","Tupai","The squirrel climbs trees."],["🦔","Hedgehog","Landak","The hedgehog has spikes."],
+    ["🦘","Kangaroo","Kanggaru","The kangaroo jumps."],["🐊","Crocodile","Buaya","The crocodile is dangerous."],["🦎","Lizard","Cicak","The lizard is on the wall."],
+    ["🐓","Rooster","Ayam jantan","The rooster crows."],["🐣","Chick","Anak ayam","The chick is yellow."],["🐄","Calf","Anak lembu","The calf drinks milk."],
+    ["🐕","Puppy","Anak anjing","The puppy is playful."],["🐈","Kitten","Anak kucing","The kitten is cute."],["🐎","Foal","Anak kuda","The foal runs."],
+    ["🦌","Antelope","Antelop","The antelope is fast."],["🦩","Flamingo","Flamingo","The flamingo is pink."],["🦚","Peacock","Merak","The peacock is beautiful."]
+  ]},
+  {id:6, title:"Unit 6: Yummy Food Time!", color:"#e76f51", items:[
+    ["🍎","Apple","Epal","I eat an apple."],["🍌","Banana","Pisang","The banana is yellow."],["🍊","Orange","Oren","The orange is sweet."],
+    ["🍇","Grapes","Anggur","I like grapes."],["🍉","Watermelon","Tembikai","The watermelon is big."],["🍍","Pineapple","Nanas","The pineapple is sour."],
+    ["🥭","Mango","Mangga","The mango is sweet."],["🍓","Strawberry","Strawberi","The strawberry is red."],["🥥","Coconut","Kelapa","The coconut is hard."],
+    ["🍋","Lemon","Lemon","The lemon is sour."],["🍐","Pear","Pir","The pear is juicy."],["🍑","Peach","Pic","The peach is soft."],
+    ["🍚","Rice","Nasi","I eat rice."],["🍜","Noodles","Mi","I like noodles."],["🍞","Bread","Roti","I eat bread."],
+    ["🥚","Egg","Telur","I eat an egg."],["🍗","Chicken","Ayam","The chicken is tasty."],["🐟","Fish","Ikan","The fish is fresh."],
+    ["🥬","Vegetable","Sayur","Eat your vegetables."],["🥕","Carrot","Lobak merah","The carrot is orange."],["🥦","Broccoli","Brokoli","Broccoli is green."],
+    ["🍅","Tomato","Tomato","The tomato is red."],["🥒","Cucumber","Timun","The cucumber is cool."],["🌽","Corn","Jagung","The corn is sweet."],
+    ["🥔","Potato","Kentang","The potato is brown."],["🧅","Onion","Bawang","The onion makes me cry."],["🧄","Garlic","Bawang putih","Garlic smells strong."],
+    ["🌶️","Chilli","Cili","The chilli is hot."],["🧂","Salt","Garam","Add some salt."],["🍬","Sugar","Gula","Sugar is sweet."],
+    ["🍯","Honey","Madu","Honey is sweet."],["🥛","Milk","Susu","I drink milk."],["💧","Water","Air","I drink water."],
+    ["🧃","Juice","Jus","I like orange juice."],["🍵","Tea","Teh","My mum drinks tea."],["☕","Coffee","Kopi","My dad drinks coffee."],
+    ["🍰","Cake","Kek","The cake is delicious."],["🍪","Biscuit","Biskut","I eat a biscuit."],["🍫","Chocolate","Coklat","I love chocolate."],
+    ["🍦","Ice cream","Ais krim","Ice cream is cold."],["🍮","Pudding","Puding","The pudding is soft."],["🍩","Doughnut","Donat","The doughnut is round."],
+    ["🥪","Sandwich","Sandwiched","I eat a sandwich."],["🍕","Pizza","Piza","The pizza is hot."],["🍔","Burger","Burger","The burger is big."],
+    ["🍟","Fries","Kentang goreng","I like fries."],["🍿","Popcorn","Popcorn","Popcorn is crunchy."],["🥗","Salad","Salad","Salad is healthy."],
+    ["🍲","Soup","Sup","The soup is hot."],["🍛","Curry","Kari","The curry is spicy."],["🍢","Satay","Sate","Satay is delicious."],
+    ["🥟","Dumpling","Ladu","The dumpling is soft."],["🍙","Rice ball","Bebola nasi","I eat a rice ball."],["🥞","Pancake","Pancik","Pancakes are sweet."],
+    ["🍳","Fried egg","Telur goreng","I eat a fried egg."],["🍚","Porridge","Bubur","Porridge is warm."],["🍽️","Plate","Pinggan","Put it on the plate."],
+    ["🥄","Spoon","Sudu","Use a spoon."],["🍴","Fork","Garpu","Use a fork."],["🥢","Chopsticks","Penyepit","Use chopsticks."]
+  ]},
+  {id:7, title:"Unit 7: My Body", color:"#9d4edd", items:[
+    ["👤","Body","Badan","This is my body."],["🧠","Head","Kepala","Touch your head."],["💇","Hair","Rambut","My hair is black."],
+    ["😀","Face","Muka","Wash your face."],["👁️","Eye","Mata","I see with my eyes."],["👂","Ear","Telinga","I hear with my ears."],
+    ["👃","Nose","Hidung","I smell with my nose."],["👄","Mouth","Mulut","I eat with my mouth."],["🦷","Tooth","Gigi","Brush your teeth."],
+    ["👅","Tongue","Lidah","I taste with my tongue."],["🧑","Neck","Leher","Touch your neck."],["💪","Shoulder","Bahu","Touch your shoulder."],
+    ["💪","Arm","Lengan","Raise your arm."],["🤚","Hand","Tangan","Clap your hands."],["☝️","Finger","Jari","Count your fingers."],
+    ["👍","Thumb","Ibu jari","Show your thumb."],["🫁","Chest","Dada","Touch your chest."],["🫃","Tummy","Perut","My tummy is full."],
+    ["🦵","Leg","Kaki","Stand on one leg."],["🦶","Foot","Tapak kaki","My foot is small."],["🦶","Toe","Jari kaki","Touch your toes."],
+    ["🧎","Knee","Lutut","Bend your knees."],["🦴","Bone","Tulang","Bones are strong."],["❤️","Heart","Jantung","My heart beats fast."],
+    ["🧠","Brain","Otak","My brain helps me think."],["🫁","Lung","Paru-paru","I breathe with my lungs."],["🩸","Blood","Darah","Blood is red."],
+    ["🧴","Skin","Kulit","My skin is soft."],["💪","Muscle","Otot","Muscles make me strong."],["🤚","Wrist","Pergelangan tangan","Move your wrist."],
+    ["🦶","Ankle","Buku lali","Move your ankle."],["💪","Elbow","Siku","Bend your elbow."],["🦵","Thigh","Peha","My thigh is strong."],
+    ["🦶","Heel","Tumit","My heel hurts."],["🤚","Palm","Tapak tangan","Show your palm."],["👁️","Eyebrow","Kening","Raise your eyebrow."],
+    ["👁️","Eyelash","Bulu mata","Long eyelashes."],["👁️","Eyelid","Kelopak mata","Close your eyelids."],["💇","Forehead","Dahi","Touch your forehead."],
+    ["😊","Cheek","Pipi","Your cheeks are red."],["🦷","Jaw","Rahang","Move your jaw."],["👅","Lip","Bibir","My lips are pink."],
+    ["🦴","Back","Belakang","My back hurts."],["🦴","Spine","Tulang belakang","The spine is strong."],["🫀","Rib","Tulang rusuk","Ribs protect the heart."],
+    ["🖐️","Five fingers","Lima jari","I have five fingers."],["🦶","Ten toes","Sepuluh jari kaki","I have ten toes."],["👀","Two eyes","Dua mata","I have two eyes."],
+    ["👂","Two ears","Dua telinga","I have two ears."],["👃","One nose","Satu hidung","I have one nose."],["👄","One mouth","Satu mulut","I have one mouth."],
+    ["🦷","White teeth","Gigi putih","My teeth are white."],["💇","Long hair","Rambut panjang","She has long hair."],["💇","Short hair","Rambut pendek","He has short hair."],
+    ["🧍","Tall","Tinggi","He is tall."],["🧍","Short","Pendek","She is short."],["💪","Strong body","Badan kuat","Exercise makes a strong body."],
+    ["🧼","Clean body","Badan bersih","Keep your body clean."],["🏃","Healthy","Sihat","Stay healthy."],["😴","Rest","Rehat","Rest your body."]
+  ]},
+  {id:8, title:"Unit 8: Dress Up Time!", color:"#fb8500", items:[
+    ["👕","Shirt","Baju","I wear a shirt."],["👖","Trousers","Seluar panjang","He wears trousers."],["🩳","Shorts","Seluar pendek","She wears shorts."],
+    ["👗","Dress","Gaun","She wears a dress."],["👚","Blouse","Blaus","My mum wears a blouse."],["🧥","Jacket","Jaket","It is cold, wear a jacket."],
+    ["🧥","Coat","Kot","Wear a coat."],["👔","Tie","Tali leher","My dad wears a tie."],["🧦","Socks","Stoking","I wear socks."],
+    ["👟","Shoes","Kasut","These shoes are new."],["👡","Sandals","Sandal","She wears sandals."],["🥾","Boots","But kasut","He wears boots."],
+    ["🧢","Cap","Topi","Wear a cap."],["👒","Hat","Topi lebar","The hat is pretty."],["🧣","Scarf","Selendang","She wears a scarf."],
+    ["🧤","Gloves","Sarung tangan","Wear gloves."],["🕶️","Sunglasses","Cermin mata hitam","Wear sunglasses."],["👓","Glasses","Cermin mata","My teacher wears glasses."],
+    ["⌚","Watch","Jam tangan","My watch is blue."],["💍","Ring","Cincin","The ring is shiny."],["📿","Necklace","Rantai leher","She wears a necklace."],
+    ["👂","Earrings","Subang","Her earrings are small."],["💇","Hairband","Pengikat rambut","She wears a hairband."],["🎀","Ribbon","Reben","The ribbon is pink."],
+    ["👘","Kimono","Kimono","The kimono is beautiful."],["🥻","Sari","Sari","She wears a sari."],["👘","Baju kurung","Baju kurung","She wears baju kurung."],
+    ["👕","Baju melayu","Baju melayu","He wears baju melayu."],["👘","Traditional clothes","Pakaian tradisional","This is traditional clothes."],["👕","Uniform","Pakaian seragam","I wear my school uniform."],
+    ["🎒","School uniform","Seragam sekolah","My uniform is clean."],["🧦","White socks","Stoking putih","I wear white socks."],["👟","Black shoes","Kasut hitam","I wear black shoes."],
+    ["👗","Red dress","Gaun merah","The red dress is pretty."],["👕","Blue shirt","Baju biru","He wears a blue shirt."],["👖","Green trousers","Seluar hijau","The green trousers are long."],
+    ["🧢","Yellow cap","Topi kuning","The yellow cap is bright."],["🧥","Warm jacket","Jaket tebal","Wear a warm jacket."],["👟","New shoes","Kasut baru","I love my new shoes."],
+    ["👕","Old shirt","Baju lama","The shirt is old."],["🧦","Clean socks","Stoking bersih","Clean socks are nice."],["👗","Nice dress","Gaun cantik","You look nice in that dress."],
+    ["👔","Smart","Kemas","You look smart."],["👕","Casual","Biasa","Casual clothes are comfy."],["🧥","Formal","Formal","Formal clothes are neat."],
+    ["👕","Wear","Pakai","Wear your shoes."],["👕","Put on","Pakai","Put on your shirt."],["👕","Take off","Tanggal","Take off your shoes."],
+    ["🧺","Wash clothes","Basuh pakaian","Wash your clothes."],["🧺","Fold clothes","Lipat pakaian","Fold your clothes."],["👕","Hang clothes","Sidai pakaian","Hang the clothes."],
+    ["🧵","Sew","Jahit","Mum can sew."],["🪡","Button","Butang","Sew the button."],["🔗","Zip","Zip","Zip up your jacket."],
+    ["👟","Shoe laces","Tali kasut","Tie your shoe laces."],["🧺","Laundry","Dobi","Do the laundry."],["🧼","Detergent","Pencuci","Use detergent."],
+    ["👗","Pretty","Cantik","She is pretty."],["👕","Handsome","Kacak","He is handsome."],["🧢","Cool cap","Topi hebat","That cap is cool."]
+  ]},
+  {id:9, title:"Unit 9: Stay Safe Stay Happy", color:"#2a9d8f", items:[
+    ["🚦","Traffic light","Lampu isyarat","Stop at the red light."],["🛑","Stop","Berhenti","Stop here."],["🚶","Look left","Lihat kiri","Look left before crossing."],
+    ["🚶","Look right","Lihat kanan","Look right before crossing."],["🦓","Zebra crossing","Lintasan zebra","Cross at the zebra crossing."],["🛣️","Road","Jalan raya","Do not play on the road."],
+    ["🚗","Car","Kereta","Cars are fast."],["🚌","Bus","Bas","Wait for the bus."],["🚲","Bicycle","Basikal","Wear a helmet on a bicycle."],
+    ["🪖","Helmet","Topi keledar","Wear your helmet."],["💺","Seat belt","Tali pinggang","Buckle your seat belt."],["🚸","Pedestrian","Pejalan kaki","Pedestrians must be safe."],
+    ["🔥","Fire","Api","Do not play with fire."],["🚒","Fire engine","Kereta bomba","Call the fire engine."],["🧯","Fire extinguisher","Pemadam api","Use the fire extinguisher."],
+    ["💧","Water","Air","Do not play with water."],["🏊","Swim safely","Berenang dengan selamat","Swim safely."],["🏖️","Beach safety","Keselamatan pantai","Always be safe at the beach."],
+    ["🧴","Sunscreen","Pelindung matahari","Put on sunscreen."],["🕶️","Sunglasses","Cermin mata hitam","Wear sunglasses."],["🧢","Cap","Topi","Wear a cap in the sun."],
+    ["🧼","Wash hands","Basuh tangan","Wash hands before eating."],["🚿","Shower","Mandi","Shower every day."],["🪥","Brush teeth","Gosok gigi","Brush teeth twice a day."],
+    ["✂️","Sharp","Tajam","Sharp tools are dangerous."],["⚡","Electricity","Elektrik","Do not touch electricity."],["🔌","Plug","Palam","Do not touch the plug."],
+    ["🧴","Medicine","Ubat","Take your medicine."],["🩹","Bandage","Pembalut","Put on a bandage."],["🏥","Hospital","Hospital","Go to the hospital."],
+    ["👨‍⚕️","Doctor","Doktor","The doctor helps us."],["👮","Police","Polis","Call the police."],["☎️","Emergency","Kecemasan","Call in an emergency."],
+    ["🚨","Siren","Siren","The siren is loud."],["⚠️","Warning","Amaran","Read the warning."],["🔴","Danger","Bahaya","Danger! Stay away."],
+    ["✅","Safe","Selamat","You are safe."],["❌","Unsafe","Tidak selamat","This place is unsafe."],["🤝","Help","Tolong","Please help me."],
+    ["🙋","Ask for help","Minta tolong","Ask for help when needed."],["👨‍👩‍👧","Tell an adult","Beritahu orang dewasa","Tell an adult."],["🧑‍🏫","Tell teacher","Beritahu guru","Tell your teacher."],
+    ["🚪","Do not open","Jangan buka","Do not open to strangers."],["🧍","Stranger","Orang asing","Do not talk to strangers."],["🏠","Stay home","Duduk rumah","Stay home when sick."],
+    ["😷","Mask","Topeng","Wear a mask."],["🤧","Sneeze","Bersin","Cover your sneeze."],["🧻","Tissue","Tisu","Use a tissue."],
+    ["🚭","No smoking","Dilarang merokok","No smoking here."],["🚫","No entry","Jangan masuk","No entry sign."],["📵","No phone","Tiada telefon","No phone while crossing."],
+    ["🏃","Do not run","Jangan berlari","Do not run on stairs."],["🪜","Stairs","Tangga","Hold the handrail."],["🧗","Climb safely","Panjat dengan selamat","Climb safely."],
+    ["🎢","Play safely","Main dengan selamat","Play safely."],["🤗","Careful","Berhati-hati","Be careful!"],["😊","Happy and safe","Selamat dan gembira","Stay safe, stay happy."],
+    ["🩺","Check-up","Pemeriksaan","Go for a check-up."],["💉","Vaccine","Vaksin","Vaccines keep us safe."],["🛌","Rest well","Rehat cukup","Rest well to stay healthy."]
+  ]},
+  {id:10, title:"Unit 10: Love Our Beach", color:"#00b4d8", items:[
+    ["🏖️","Beach","Pantai","The beach is beautiful."],["🌊","Sea","Laut","The sea is blue."],["🏝️","Island","Pulau","The island is small."],
+    ["🏝️","Sand","Pasir","The sand is soft."],["🐚","Shell","Cengkerang","I found a shell."],["🪨","Rock","Batu","The rock is hard."],
+    ["🌅","Sunrise","Matahari terbit","The sunrise is beautiful."],["🌇","Sunset","Matahari terbenam","The sunset is orange."],["☀️","Sun","Matahari","The sun is hot."],
+    ["🌊","Wave","Ombak","The wave is big."],["💨","Wind","Angin","The wind is cool."],["⛵","Boat","Bot","The boat is on the sea."],
+    ["🚤","Speedboat","Bot laju","The speedboat is fast."],["🛥️","Ship","Kapal","The ship is big."],["🏊","Swim","Berenang","I swim in the sea."],
+    ["🏄","Surf","Meluncur","He likes to surf."],["🤿","Snorkel","Snorkel","We go snorkelling."],["🎣","Fish","Memancing","We fish at the beach."],
+    ["🦀","Crab","Ketam","The crab is on the sand."],["🦐","Prawn","Udang","The prawn is fresh."],["🐟","Fish","Ikan","The fish is colourful."],
+    ["🐬","Dolphin","Ikan lumba-lumba","The dolphin is friendly."],["🐢","Turtle","Penyu","The turtle swims slowly."],["🦈","Shark","Jerung","The shark is dangerous."],
+    ["🐙","Octopus","Sotong kurita","The octopus is clever."],["🪼","Jellyfish","Ubur-ubur","Do not touch the jellyfish."],["🌟","Starfish","Tapak sulaiman","The starfish is on the sand."],
+    ["🦩","Flamingo","Flamingo","The flamingo is pink."],["🦅","Seagull","Burung camar","The seagull flies."],["🌴","Coconut tree","Pokok kelapa","The coconut tree is tall."],
+    ["🌴","Palm tree","Pokok palma","The palm tree sways."],["🥥","Coconut","Kelapa","I drink coconut water."],["🏖️","Beach mat","Tikar pantai","Sit on the beach mat."],
+    ["🌂","Umbrella","Payung","Use an umbrella."],["🕶️","Sunglasses","Cermin mata hitam","Wear sunglasses."],["🧴","Sunscreen","Pelindung matahari","Put on sunscreen."],
+    ["🧺","Picnic","Piknik","We have a picnic."],["🍉","Watermelon","Tembikai","Watermelon is refreshing."],["🥤","Drink","Minuman","Have a drink."],
+    ["🧹","Clean up","Bersihkan","Clean up the beach."],["🗑️","Bin","Tong sampah","Put rubbish in the bin."],["♻️","Recycle","Kitar semula","Recycle plastic."],
+    ["🚯","Do not litter","Jangan buang sampah","Do not litter."],["🐢","Protect turtles","Lindungi penyu","Protect the turtles."],["🐠","Protect fish","Lindungi ikan","Protect the fish."],
+    ["🌱","Protect nature","Lindungi alam","Protect nature."],["💙","Love the beach","Sayangi pantai","Love the beach."],["🌊","Keep sea clean","Jaga kebersihan laut","Keep the sea clean."],
+    ["🏖️","Beautiful beach","Pantai cantik","What a beautiful beach!"],["😊","Happy","Gembira","I am happy at the beach."],["📸","Take photo","Ambil gambar","Take a photo."],
+    ["🕶️","Relax","Berehat","Relax at the beach."],["🛟","Life jacket","Jaket keselamatan","Wear a life jacket."],["⚠️","Be safe","Jaga keselamatan","Be safe at the beach."],
+    ["🌊","High tide","Air pasang","The high tide is coming."],["🌊","Low tide","Air surut","The low tide is low."],["🏝️","Sandcastle","Istana pasir","Build a sandcastle."],
+    ["🏐","Beach ball","Bola pantai","Play with a beach ball."],["🏄","Surfboard","Papan luncur","The surfboard is long."],["🤿","Goggles","Cermin mata renang","Wear goggles."],
+    ["🌞","Sunny","Cerah","It is a sunny day."],["🌧️","Rainy","Hujan","It is rainy at the beach."]
+  ]}
+];
+
+/* =========================================================
+   2) UTIL & AUDIO
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let currentUnit = 0, currentCard = 0, isFlipped = false, autoTimer = null;
+let quiz = { index:0, score:0, correct:0, wrong:0, streak:0, questions:[], answered:false };
+
+function speak(text, lang="en-US"){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; u.rate = 0.88; u.pitch = 1.08;
+    const voices = window.speechSynthesis.getVoices();
+    const v = voices.find(v=>v.lang===lang) || voices.find(v=>v.lang.startsWith(lang.slice(0,2)));
+    if(v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+
+/* =========================================================
+   3) BACKGROUND "VIDEO" ANIMASI SUKAN (CANVAS)
+   ========================================================= */
+(function bgSports(){
+  const c = $('#bgVideo'), ctx = c.getContext('2d');
+  let W,H,t=0, balls=[];
+  function resize(){ W=c.width=innerWidth*devicePixelRatio; H=c.height=innerHeight*devicePixelRatio; c.style.width=innerWidth+'px'; c.style.height=innerHeight+'px'; }
+  window.addEventListener('resize', resize); resize();
+  const cols = ['#ff5fa2','#4cc9f0','#ffd166','#3ddc97','#9d4edd','#fb8500'];
+  for(let i=0;i<26;i++){
+    balls.push({x:Math.random(), y:Math.random(), r:10+Math.random()*26, vx:(Math.random()-.5)*0.0016, vy:(Math.random()-.5)*0.0012, c:cols[i%cols.length], a:0.1+Math.random()*0.22});
+  }
+  function draw(){
+    t += 0.006;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,W,H);
+    // lapangan sukan (garisan)
+    ctx.save();
+    ctx.translate(W/2,H/2);
+    ctx.rotate(Math.sin(t*0.4)*0.06);
+    ctx.strokeStyle='rgba(255,255,255,0.06)';
+    ctx.lineWidth=3*devicePixelRatio;
+    for(let i=0;i<4;i++){
+      const s = (Math.min(W,H)*0.12) + i*(Math.min(W,H)*0.12);
+      ctx.strokeRect(-s/2,-s/2,s,s);
+    }
+    ctx.beginPath(); ctx.arc(0,0,Math.min(W,H)*0.28,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    // bola bergerak
+    balls.forEach(b=>{
+      b.x += b.vx; b.y += b.vy;
+      if(b.x<0||b.x>1) b.vx*=-1;
+      if(b.y<0||b.y>1) b.vy*=-1;
+      const x=b.x*W, y=b.y*H, r=b.r*devicePixelRatio;
+      const g = ctx.createRadialGradient(x-r*0.3,y-r*0.3,r*0.15,x,y,r);
+      g.addColorStop(0,'rgba(255,255,255,'+b.a+')');
+      g.addColorStop(1,b.c+'00');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle=b.c+'55'; ctx.lineWidth=2*devicePixelRatio;
+      ctx.beginPath(); ctx.arc(x,y,r*0.72,0,Math.PI*2); ctx.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* =========================================================
+   4) UNIT BAR & FLASHCARD CAROUSEL 3D
+   ========================================================= */
+const unitbar = $('#unitbar');
+UNITS.forEach((u,i)=>{
+  const b = document.createElement('button');
+  b.className = 'chip' + (i===0?' active':'');
+  b.textContent = u.title;
+  b.onclick = ()=> selectUnit(i);
+  unitbar.appendChild(b);
+});
+function selectUnit(i){
+  currentUnit = i; currentCard = 0; isFlipped = false;
+  $$('.chip').forEach((c,k)=>c.classList.toggle('active', k===i));
+  $('#unitTitle').textContent = UNITS[i].title;
+  $('#carousel').style.transform = 'rotateY(0deg)';
+  renderCard();
+  renderGrid();
+  buildQuiz();
+}
+function renderCard(){
+  const u = UNITS[currentUnit];
+  const card = u.items[currentCard];
+  const [emoji, en, bm, sentence] = card;
+  $('#emojiFront').textContent = emoji;
+  $('#emojiBack').textContent = emoji;
+  $('#wordFront').textContent = en;
+  $('#subFront').textContent = 'Bahasa Malaysia: '+bm;
+  $('#bmBack').textContent = bm;
+  $('#sentenceBack').textContent = sentence;
+  $('#tagFront').textContent = 'Unit '+u.id;
+  $('#counter').textContent = (currentCard+1)+' / '+u.items.length;
+  $('#fcProgress').style.width = ((currentCard+1)/u.items.length*100)+'%';
+  // rotate carousel slightly based on index for 3D feel
+  const angle = isFlipped ? 180 : 0;
+  $('#carousel').style.transform = 'rotateY('+angle+'deg) rotateX('+(Math.sin(currentCard*0.3)*4)+'deg)';
+  // update quiz emoji/question? keep quiz separate
+}
+function flipCard(){
+  isFlipped = !isFlipped;
+  renderCard();
+  if(isFlipped) speak(UNITS[currentUnit].items[currentCard][3], 'en-US');
+  else speak(UNITS[currentUnit].items[currentCard][1], 'en-US');
+}
+function nextCard(){
+  const len = UNITS[currentUnit].items.length;
+  currentCard = (currentCard+1)%len;
+  isFlipped = false;
+  renderCard();
+  speak(UNITS[currentUnit].items[currentCard][1], 'en-US');
+}
+function prevCard(){
+  const len = UNITS[currentUnit].items.length;
+  currentCard = (currentCard-1+len)%len;
+  isFlipped = false;
+  renderCard();
+  speak(UNITS[currentUnit].items[currentCard][1], 'en-US');
+}
+$('#btnNext').onclick = nextCard;
+$('#btnPrev').onclick = prevCard;
+$('#btnFlip').onclick = flipCard;
+$('#btnListenFront').onclick = ()=> speak(UNITS[currentUnit].items[currentCard][1], 'en-US');
+$('#btnListenBack').onclick = ()=> speak(UNITS[currentUnit].items[currentCard][3], 'en-US');
+$('#btnAuto').onclick = ()=>{
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null; $('#btnAuto').textContent='▶ Auto'; toast('Auto dimatikan'); }
+  else { autoTimer = setInterval(nextCard, 3200); $('#btnAuto').textContent='⏸ Auto'; toast('Auto dihidupkan'); }
+};
+$('#btnSpeakAll').onclick = ()=> speak(UNITS[currentUnit].items[currentCard][1], 'en-US');
+$('#speakFab').onclick = ()=> speak(isFlipped? UNITS[currentUnit].items[currentCard][3] : UNITS[currentUnit].items[currentCard][1], 'en-US');
+$('#btnFull').onclick = ()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
+
+/* =========================================================
+   5) GRID FLASHCARDS UNIT
+   ========================================================= */
+function renderGrid(){
+  const u = UNITS[currentUnit];
+  const g = $('#gridCards'); g.innerHTML='';
+  u.items.forEach((c,i)=>{
+    const d = document.createElement('div'); d.className='mini';
+    d.innerHTML = `<div class="e">${c[0]}</div><div class="w">${c[1]}</div><div class="b">${c[2]}</div>`;
+    d.onclick = ()=>{ currentCard=i; isFlipped=false; renderCard(); speak(c[1],'en-US'); window.scrollTo({top:0,behavior:'smooth'}); };
+    g.appendChild(d);
+  });
+}
+
+/* =========================================================
+   6) KUIZ 3D + GRAF DONAT
+   ========================================================= */
+const donutCanvas = $('#donut'), dctx = donutCanvas.getContext('2d');
+
+function buildQuiz(){
+  const u = UNITS[currentUnit];
+  // pilih 10 soalan rawak dari unit
+  const pool = [...u.items].sort(()=>Math.random()-0.5).slice(0,10);
+  quiz.questions = pool.map(item=>{
+    const [emoji, en, bm] = item;
+    // pilih jawapan salah dari unit yang sama
+    const others = u.items.filter(x=>x[1]!==en);
+    const wrong = others[Math.floor(Math.random()*others.length)][2];
+    const correctFirst = Math.random() < 0.5;
+    return {
+      emoji, en, bm,
+      options: correctFirst ? [bm, wrong] : [wrong, bm],
+      correctIndex: correctFirst ? 0 : 1,
+      explanation: `Perkataan <b>"${en}"</b> dalam Bahasa Malaysia bermaksud <b>"${bm}"</b>. Oleh itu, jawapan yang betul ialah <b>${correctFirst?'A':'B'}. ${bm}</b>.`
+    };
+  });
+  quiz.index = 0; quiz.score = 0; quiz.correct = 0; quiz.wrong = 0; quiz.streak = 0; quiz.answered = false;
+  drawDonut(0,0);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  if(quiz.index >= quiz.questions.length){
+    endQuiz(); return;
+  }
+  const q = quiz.questions[quiz.index];
+  $('#qEmoji').textContent = q.emoji;
+  $('#qText').textContent = `Apakah maksud "${q.en}" dalam Bahasa Malaysia?`;
+  $('#qSub').textContent = `Soalan ${quiz.index+1} daripada ${quiz.questions.length}`;
+  $('#optA').textContent = 'A. ' + q.options[0];
+  $('#optB').textContent = 'B. ' + q.options[1];
+  $('#optA').className = 'opt'; $('#optB').className = 'opt';
+  $('#quizInner').classList.remove('flip');
+  quiz.answered = false;
+  $('#statQ').textContent = `Soalan ${quiz.index+1} / ${quiz.questions.length}`;
+  $('#statScore').textContent = `Skor: ${quiz.score}`;
+  $('#statStreak').textContent = `Streak: ${quiz.streak}`;
+  speak(q.en, 'en-US');
+}
+
+function answer(choice){
+  if(quiz.answered) return;
+  quiz.answered = true;
+  const q = quiz.questions[quiz.index];
+  const btns = [ $('#optA'), $('#optB') ];
+  const isCorrect = (choice === q.correctIndex);
+  btns[q.correctIndex].classList.add('correct');
+  if(!isCorrect) btns[choice].classList.add('wrong');
+  if(isCorrect){ quiz.score += 10; quiz.correct++; quiz.streak++; toast('✅ Betul!'); speak('Correct!','en-US'); }
+  else { quiz.wrong++; quiz.streak = 0; toast('❌ Salah, cuba lagi!'); speak('Wrong.','en-US'); }
+  // penjelasan
+  $('#explainBox').innerHTML = q.explanation + (isCorrect? ' <br><br>🎉 <b>Bagus! Jawapan anda betul.</b>' : ' <br><br>💡 <b>Jangan risau, cuba soalan seterusnya!</b>');
+  $('#statScore').textContent = `Skor: ${quiz.score}`;
+  $('#statStreak').textContent = `Streak: ${quiz.streak}`;
+  $('#statCorrect').textContent = `✅ ${quiz.correct}`;
+  $('#statWrong').textContent = `❌ ${quiz.wrong}`;
+  drawDonut(quiz.correct, quiz.wrong);
+  // flip to explanation
+  setTimeout(()=> $('#quizInner').classList.add('flip'), 650);
+}
+
+function endQuiz(){
+  $('#qEmoji').textContent = '🏆';
+  $('#qText').textContent = `Kuiz Tamat! Skor anda: ${quiz.score} / ${quiz.questions.length*10}`;
+  $('#qSub').textContent = `Betul: ${quiz.correct} · Salah: ${quiz.wrong}`;
+  $('#optA').textContent = 'A. Ulang Kuiz';
+  $('#optB').textContent = 'B. Unit Seterusnya';
+  $('#optA').className = 'opt'; $('#optB').className = 'opt';
+  $('#optA').onclick = ()=>{ buildQuiz(); $('#optA').onclick = ()=>answer(0); $('#optB').onclick = ()=>answer(1); };
+  $('#optB').onclick = ()=>{ selectUnit((currentUnit+1)%UNITS.length); };
+  $('#quizInner').classList.remove('flip');
+  quiz.answered = true;
+  $('#statQ').textContent = 'Kuiz Tamat';
+  $('#statScore').textContent = `Skor Akhir: ${quiz.score}`;
+  speak('Quiz finished!','en-US');
+}
+
+$('#optA').onclick = ()=> answer(0);
+$('#optB').onclick = ()=> answer(1);
+$('#btnNextQ').onclick = ()=>{
+  quiz.index++;
+  if(quiz.index >= quiz.questions.length) endQuiz();
+  else renderQuestion();
+};
+
+/* Graf donat */
+function drawDonut(correct, wrong){
+  const w = donutCanvas.width, h = donutCanvas.height, cx=w/2, cy=h/2, r=w*0.36, lw=w*0.16;
+  dctx.clearRect(0,0,w,h);
+  const total = correct + wrong;
+  // track
+  dctx.beginPath(); dctx.arc(cx,cy,r,0,Math.PI*2);
+  dctx.strokeStyle='rgba(255,255,255,0.12)'; dctx.lineWidth=lw; dctx.stroke();
+  if(total===0){
+    // placeholder
+    dctx.fillStyle='rgba(255,255,255,0.7)';
+    dctx.font='bold '+Math.round(w*0.12)+'px Segoe UI, sans-serif';
+    dctx.textAlign='center'; dctx.textBaseline='middle';
+    dctx.fillText('0 / 0', cx, cy);
+    return;
+  }
+  const start = -Math.PI/2;
+  const cAngle = (correct/total)*Math.PI*2;
+  const wAngle = (wrong/total)*Math.PI*2;
+  // betul
+  if(correct>0){
+    dctx.beginPath(); dctx.arc(cx,cy,r,start,start+cAngle);
+    dctx.strokeStyle='#3ddc97'; dctx.lineWidth=lw; dctx.lineCap='round'; dctx.stroke();
+  }
+  // salah
+  if(wrong>0){
+    dctx.beginPath(); dctx.arc(cx,cy,r,start+cAngle,start+cAngle+wAngle);
+    dctx.strokeStyle='#ff5f5f'; dctx.lineWidth=lw; dctx.lineCap='round'; dctx.stroke();
+  }
+  // teks tengah
+  dctx.fillStyle='#fff';
+  dctx.font='bold '+Math.round(w*0.13)+'px Segoe UI, sans-serif';
+  dctx.textAlign='center'; dctx.textBaseline='middle';
+  dctx.fillText(Math.round(correct/total*100)+'%', cx, cy-w*0.02);
+  dctx.font='bold '+Math.round(w*0.075)+'px Segoe UI, sans-serif';
+  dctx.fillStyle='rgba(255,255,255,0.75)';
+  dctx.fillText('BETUL', cx, cy+w*0.11);
+}
+
+/* =========================================================
+   7) INIT
+   ========================================================= */
+function init(){
+  if('speechSynthesis' in window){
+    window.speechSynthesis.onvoiceschanged = ()=>{};
+  }
+  selectUnit(0);
+  // disable text selection on buttons for mobile
+  document.addEventListener('contextmenu', e=>e.preventDefault());
+}
+init();
+</script>
+</body>
+</html>
